@@ -1,0 +1,92 @@
+name: Refresh public profile
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 2 * * 1'
+  push:
+    paths:
+      - '.github/workflows/profile.yml'
+permissions:
+  contents: write
+concurrency:
+  group: refresh-profile
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Update public activity
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          from urllib.parse import urlencode, urlparse
+
+          USER = 'reddew651'
+          def api(path, params=None):
+              url = 'https://api.github.com' + path
+              if params:
+                  url += '?' + urlencode(params)
+              req = Request(url, headers={'Accept': 'application/vnd.github+json',
+                                          'User-Agent': 'reddew651-public-profile',
+                                          'X-GitHub-Api-Version': '2022-11-28'})
+              with urlopen(req, timeout=15) as response:
+                  return json.load(response)
+
+          def safe_text(value):
+              value = ' '.join(str(value).split())
+              return re.sub(r'([\\`*_{}\[\]()<>#!|])', r'\\\1', value)
+
+          def link(title, url):
+              parsed = urlparse(url)
+              if parsed.scheme != 'https' or parsed.netloc != 'github.com':
+                  raise ValueError('Unexpected link')
+              if any(c in url for c in '\n\r<>'):
+                  raise ValueError('Invalid link')
+              return f'[{safe_text(title)}](<{url}>)'
+
+          repos = api(f'/users/{USER}/repos', {'type': 'owner', 'sort': 'updated', 'per_page': 100})
+          releases = []
+          for repo in [r for r in repos if not r['private'] and not r['fork']
+                       and not r['archived'] and r['name'].lower() != USER.lower()][:10]:
+              for release in api(f"/repos/{repo['full_name']}/releases", {'per_page': 5}):
+                  if not release['draft'] and not release['prerelease'] and release['published_at']:
+                      title = repo['name'] + ' ' + release['tag_name']
+                      releases.append((release['published_at'], title, release['html_url']))
+          releases.sort(reverse=True)
+          pulls = api('/search/issues', {'q': f'is:pr is:merged is:public author:{USER} -user:{USER}',
+                                        'sort': 'updated', 'order': 'desc', 'per_page': 5})
+          if pulls.get('incomplete_results'):
+              raise RuntimeError('Incomplete pull request search')
+          sections = []
+          if releases:
+              sections.append('### Recent releases\n\n' + '\n'.join(
+                  f'- {link(title, url)} ({date[:10]})' for date, title, url in releases[:3]))
+          if pulls['items']:
+              sections.append('### Open-source contributions\n\n' + '\n'.join(
+                  f"- {link(p['title'], p['html_url'])} — {safe_text('/'.join(p['repository_url'].split('/')[-2:]))}"
+                  for p in pulls['items'][:3]))
+          path = Path('README.md')
+          text = path.read_text(encoding='utf-8')
+          start, end = '<!-- activity:start -->', '<!-- activity:end -->'
+          if text.count(start) != 1 or text.count(end) != 1:
+              raise RuntimeError('Missing or duplicate activity markers')
+          before, rest = text.split(start, 1)
+          _, after = rest.split(end, 1)
+          middle = '\n\n' + '\n\n'.join(sections) + '\n\n' if sections else '\n'
+          path.write_text(before + start + middle + end + after, encoding='utf-8')
+          PY
+      - name: Commit changes only
+        shell: bash
+        run: |
+          git add README.md
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh public project activity'
+          git push
