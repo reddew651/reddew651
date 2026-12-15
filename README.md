@@ -1,9 +1,4 @@
-<h1 align="center">Reddew</h1>
-
-<p align="center"><strong>Finance × Technology</strong></p>
-<p align="center">Data · Models · Decisions</p>
-
----
+<p align="center"><img src="./assets/banner.svg" width="100%" alt="Reddew — Finance × Technology. Data · Models · Decisions."></p>
 
 ### About
 
@@ -36,6 +31,28 @@ I am interested in applying data science, quantitative methods, and machine lear
 ### Current Focus
 
 Developing practical skills in financial risk modeling, machine learning, and reinforcement learning for constrained optimization.
+
+### GitHub Activity
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://github-profile-summary-cards.vercel.app/api/cards/stats?username=reddew651&amp;theme=github_dark">
+    <img src="https://github-profile-summary-cards.vercel.app/api/cards/stats?username=reddew651&amp;theme=github" width="47%" alt="GitHub contribution statistics">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://github-profile-summary-cards.vercel.app/api/cards/repos-per-language?username=reddew651&amp;theme=github_dark">
+    <img src="https://github-profile-summary-cards.vercel.app/api/cards/repos-per-language?username=reddew651&amp;theme=github" width="47%" alt="Languages across public repositories">
+  </picture>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-activity-graph.vercel.app/graph?username=reddew651&amp;bg_color=0d1117&amp;color=c9d1d9&amp;line=5ec8b4&amp;point=83c9d1&amp;area=true&amp;hide_border=true&amp;custom_title=Contribution%20Activity">
+    <img src="https://github-readme-activity-graph.vercel.app/graph?username=reddew651&amp;bg_color=ffffff&amp;color=34465a&amp;line=287d77&amp;point=287d77&amp;area=true&amp;hide_border=true&amp;custom_title=Contribution%20Activity" width="100%" alt="GitHub contribution activity over the past 31 days">
+  </picture>
+</p>
+
+<p align="center"><sub>GitHub statistics are generated from available profile data · <a href="https://github.com/reddew651?tab=repositories">Explore repositories</a></sub></p>
 
 ---
 
